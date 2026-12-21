@@ -26,16 +26,22 @@ export async function POST(req) {
 
         Reply with only valid markdown then on the bottom line reply with an explnation of what u changed
         `;
+    let res;
+    try {
 
-    const res = await client.chat.completions.create({
-    model: AI_MODEL,
-    reasoning_effort: "minimal",
-    temperature: 0.1,
-    max_tokens: 5000,
-    messages: [
-        { role: "system", content: systemPrompt },
-    ],
-    });
+        res = await client.chat.completions.create({
+        model: AI_MODEL,
+        reasoning_effort: "minimal",
+        temperature: 0.1,
+        max_tokens: 5000,
+        messages: [
+            { role: "system", content: systemPrompt },
+        ],
+        });
+    } catch (err) {
+        console.error("AI request failed:", err?.status, err?.message);
+        return NextResponse.json({ error: `AI request failed (${err?.status ?? "no status"}): ${err?.message ?? "unknown error"}` }, { status: 502 });
+    }
     const content = res.choices[0].message.content.trim();
     const lines = content.split("\n");
     let explanation = "";

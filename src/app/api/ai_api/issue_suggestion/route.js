@@ -28,16 +28,22 @@ export async function POST(req) {
 
         Reply with just the number (0-${issues.length - 1}) on the first line, and an explanation on the second line.
         `;
+    let res;
+    try {
 
-    const res = await client.chat.completions.create({
-    model: AI_MODEL,
-    reasoning_effort: "minimal",
-    temperature: 0.7,
-    max_tokens: 1000,
-    messages: [
-        { role: "system", content: systemPrompt },
-    ],
-    });
+        res = await client.chat.completions.create({
+        model: AI_MODEL,
+        reasoning_effort: "minimal",
+        temperature: 0.7,
+        max_tokens: 1000,
+        messages: [
+            { role: "system", content: systemPrompt },
+        ],
+        });
+    } catch (err) {
+        console.error("AI request failed:", err?.status, err?.message);
+        return NextResponse.json({ error: `AI request failed (${err?.status ?? "no status"}): ${err?.message ?? "unknown error"}` }, { status: 502 });
+    }
 
     const content = res.choices[0].message.content.trim();
     const [indexLine, ...explanationLines] = content.split("\n");

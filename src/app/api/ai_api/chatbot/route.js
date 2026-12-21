@@ -43,17 +43,23 @@ export async function POST(req) {
       user prompt:
       ${prompt}
     `;
+    let res;
+    try {
 
 
-      const res = await client.chat.completions.create({
-          model: AI_MODEL,
-          reasoning_effort: "minimal",
-          temperature: 0.7,
-          max_tokens: 4000,
-          messages: [
-              { role: "system", content: systemPrompt },
-          ],
-      });
+          res = await client.chat.completions.create({
+              model: AI_MODEL,
+              reasoning_effort: "minimal",
+              temperature: 0.7,
+              max_tokens: 4000,
+              messages: [
+                  { role: "system", content: systemPrompt },
+              ],
+          });
+    } catch (err) {
+        console.error("AI request failed:", err?.status, err?.message);
+        return NextResponse.json({ error: `AI request failed (${err?.status ?? "no status"}): ${err?.message ?? "unknown error"}` }, { status: 502 });
+    }
 
     
     const content = res.choices[0].message.content.trim();
