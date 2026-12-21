@@ -37,7 +37,7 @@ export async function POST(req) {
         temperature: 0.7,
         max_tokens: 1000,
         messages: [
-            { role: "system", content: systemPrompt },
+            { role: "user", content: systemPrompt }, // Gemini rejects requests with no user message
         ],
         });
     } catch (err) {
