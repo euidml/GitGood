@@ -58,7 +58,24 @@ export async function POST(req) {
           });
     } catch (err) {
         console.error("AI request failed:", err?.status, err?.message);
-        return NextResponse.json({ error: `AI request failed (${err?.status ?? "no status"}): ${err?.message ?? "unknown error"}` }, { status: 502 });
+        // TEMP diagnostics: the OpenAI SDK can't parse Gemini's error body, so ask again with fetch to read the message.
+        let providerMessage = null;
+        try {
+            const raw = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+                body: JSON.stringify({ model: AI_MODEL, reasoning_effort: "minimal", max_tokens: 20, messages: [{ role: "user", content: "hi" }] }),
+            });
+            providerMessage = (await raw.text()).slice(0, 500);
+        } catch (e) { providerMessage = `diagnostic fetch failed: ${e?.message}`; }
+        return NextResponse.json({
+            error: `AI request failed (${err?.status ?? "no status"}): ${err?.message ?? "unknown error"}`,
+            providerMessage,
+            keySet: Boolean(token),
+            keyLooksLikeGemini: Boolean(token && token.trim().startsWith("AIza")),
+            keyHasWhitespace: Boolean(token && token !== token.trim()),
+            model: AI_MODEL,
+        }, { status: 502 });
     }
 
     
