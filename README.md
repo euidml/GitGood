@@ -40,11 +40,11 @@ Create a `.env.local` file in the src folder and add the following:
 
 ```env
 GH_TOKEN=your_github_api_token
-AI_TOKEN=your_openai_api_token
+AI_TOKEN=your_gemini_api_key   # from Google AI Studio (free tier)
 NEXT_PUBLIC_GITHUB_TOKEN=your_github_api_token
 ```
 
-Replace `your_github_api_token` and `your_openai_api_token` with your actual API keys.
+Replace `your_github_api_token` and `your_gemini_api_key` with your actual API keys. Optional: set `AI_MODEL` to use a different Gemini model (default `gemini-3.1-flash-lite`).
 ##  Running the App Locally
 
 Start the development server:

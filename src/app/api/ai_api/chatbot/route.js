@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
-const token = process.env.AI_TOKEN;
+const token = process.env.AI_TOKEN; // Gemini API key (Google AI Studio)
+const AI_MODEL = process.env.AI_MODEL || "gemini-3.1-flash-lite";
 
 const client = new OpenAI({
-    baseURL: "https://models.github.ai/inference",
+    baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
     apiKey: token
   });
 
@@ -45,7 +46,8 @@ export async function POST(req) {
 
 
       const res = await client.chat.completions.create({
-          model: "openai/gpt-4.1-nano",
+          model: AI_MODEL,
+          reasoning_effort: "minimal",
           temperature: 0.7,
           max_tokens: 4000,
           messages: [
